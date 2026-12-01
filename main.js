@@ -574,8 +574,8 @@ function toggleTray() { const t = $('seedTray'); if (t.hidden) buildSeedTray(); 
 
 /* ================= الإدخال ================= */
 let jx = 0, jz = 0; const keys = {}; let follow = true, panned = 0;
-const camT = new THREE.Vector3(0, 0, 1.2); let camD = 11.5; const camPitch = 1.08;
-function cameraDefault() { camD = innerWidth / innerHeight < 0.8 ? 19 : 12.5; }
+const camT = new THREE.Vector3(0, 0, 1.2); let camD = 11.5; const camPitch = 0.92;
+function cameraDefault() { camD = innerWidth / innerHeight < 0.8 ? 20 : 12.5; }
 function groundPoint(cx, cy) { const ray = new THREE.Raycaster(), v2 = new THREE.Vector2(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(v2, camera); const t = -ray.ray.origin.y / ray.ray.direction.y; if (t <= 0) return null; return { ray, p: ray.ray.at(t, new THREE.Vector3()) }; }
 function queueGo(x, z, stop, fn) { if (hq.queue.length >= 8) hq.queue.shift(); hq.queue.push({ x, z, stop, fn }); }
 function tapAt(cx, cy) {
