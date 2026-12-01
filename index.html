@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1c3a22">
+<title>مزرعتي السعيدة</title>
+<link rel="stylesheet" href="style.css?v=2">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="loading"><div class="ld-ic">🌾</div><div class="ld-t">جاري تجهيز المزرعة…</div><div class="ld-bar"><i id="ldBar"></i></div></div>
+
+<div id="hud" hidden>
+  <header class="top">
+    <div class="lvl" id="lvlBox"><b id="lvl">١</b><div class="xp"><i id="xpBar"></i></div></div>
+    <div class="chip coin"><span>🪙</span><b id="coins">٠</b></div>
+    <div class="chip gem"><span>💎</span><b id="gems">٠</b></div>
+    <button id="snd" class="chip icon" type="button" aria-label="الصوت">🔊</button>
+  </header>
+  <div class="top2">
+    <button id="enChip" class="chip en" type="button"><span>⚡</span><div class="track"><i id="enBar"></i></div><b id="enTxt"></b></button>
+    <div class="chip"><span id="wxIc">☀️</span><b id="clockTxt"></b></div>
+    <div class="chip"><span id="seasIc">🌸</span><b id="seasTxt"></b></div>
+  </div>
+  <button id="goal" class="goal" type="button" hidden><span class="gic">🎯</span><span id="goalTxt"></span><b id="goalProg"></b></button>
+  <div id="toast" class="toast"></div>
+  <div id="joy" class="joy"><div id="knob" class="knob"></div></div>
+  <div id="seedTray" class="tray" hidden></div>
+  <nav class="dock">
+    <button type="button" id="bSeed"><i>🌱</i><span>بذور</span></button>
+    <button type="button" id="bShop"><i>🛒</i><span>المتجر</span></button>
+    <button type="button" id="bMarket"><i>🏪</i><span>السوق</span></button>
+    <button type="button" id="bStore"><i>📦</i><span>المخزن</span></button>
+    <button type="button" id="bOrders"><i>📋</i><span>الطلبات</span><em id="ordDot" hidden></em></button>
+    <button type="button" id="bNeigh"><i>👥</i><span>الجيران</span><em id="gifDot" hidden></em></button>
+    <button type="button" id="bCam"><i>🎯</i><span>مكاني</span></button>
+  </nav>
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-in">
+      <div class="sheet-head"><b id="sheetT"></b><button type="button" id="sheetX" class="x">✕</button></div>
+      <div id="sheetTabs" class="tabs"></div>
+      <div id="sheetBody" class="list"></div>
+    </div>
+  </div>
+  <div id="dlg" class="dlg" hidden><div class="dlg-in"><div id="dlgBody"></div><div id="dlgBtns" class="dlg-b"></div></div></div>
+</div>
+<div class="cap">Kenney.nl (CC0) · Three.js</div>
+<script type="module" src="main.js?v=2"></script>
+</body>
+</html>
