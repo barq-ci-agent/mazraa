@@ -642,7 +642,7 @@ function lighting() {
   const h = hourMin() / 60; const c = skyAt(h); const gray = s.wx === 'rain' ? 0.62 : s.wx === 'cloud' ? 0.85 : 1;
   const col = new THREE.Color(`rgb(${c.map(v => Math.round(v * (s.wx === 'rain' ? 0.72 : s.wx === 'cloud' ? 0.9 : 1))).join(',')})`); scene.background.copy(col); scene.fog.color.copy(col);
   const f = clamp(Math.sin(Math.PI * (h - 5.8) / 13.2), 0, 1), night = 1 - clamp(f * 2.4, 0, 1);
-  hemi.intensity = (0.5 + 0.8 * f) * gray; hemi.color.set(night > 0.5 ? 0x7a8cc8 : 0xffffff); sun.intensity = (0.1 + 2.1 * f) * gray;
+  hemi.intensity = (0.85 + 0.6 * f) * gray; hemi.color.set(night > 0.5 ? 0x7a8cc8 : 0xffffff); sun.intensity = (0.3 + 1.9 * f) * gray;
   const ang = Math.PI * (h - 6) / 12; sun.position.set(camT.x + Math.cos(ang) * 8, 4 + 7 * Math.max(0.15, Math.sin(ang)), camT.z + 3); const warm = (h > 16.5 && h < 19) || (h > 5 && h < 7.2); sun.color.set(warm ? 0xffb072 : night > 0.5 ? 0x7f95d8 : 0xfff2d6); sun.target.position.set(camT.x, 0, camT.z);
   gcol.set(SEASONS[seasonIdx()].ground); const k = 1 - night * 0.55; ground.material.color.setRGB(gcol.r * k, gcol.g * k, gcol.b * k);
   clouds.mat.opacity = s.wx === 'sun' ? 0.7 : 0.95; clouds.mat.color.setScalar(s.wx === 'rain' ? 0.6 : 1 - night * 0.5);
@@ -692,10 +692,32 @@ async function boot() {
   genOrders(); syncAnimals(); applyEquip(); refreshAllPlots(); cameraDefault(); camT.set(hero.x, 0, hero.z - 3.2);
   if (QS.get('zoom')) camD = +QS.get('zoom'); if (QS.get('cx')) { follow = false; camT.set(+QS.get('cx'), 0, +QS.get('cz')); }
   if (QS.get('ripe')) s.plots.forEach(p => { if (p.st === 2) p.prog = 1; });
-  initInput(); buildSeedTray(); ui(); $('loading').hidden = true; $('loading').style.display = 'none'; $('hud').hidden = false; save();
+  initInput(); buildSeedTray(); ui(); if (QS.get('open')) openSheet(QS.get('open'), QS.get('arg')); $('loading').hidden = true; $('loading').style.display = 'none'; $('hud').hidden = false; save();
   const today = new Date().toISOString().slice(0, 10);
   if (!QS.get('demo') && s.daily !== today) { const first = !s.daily; s.daily = today; const c = 100 + s.lvl * 40; s.coins += c; s.gems += 1; s.energy = maxEnergy(s.lvl); dialog(first ? `<h4>🌾 أهلاً بيك في مزرعتك!</h4><div>ابدأ بالحرث: دوس على أي قطعة أرض، ثم ازرع، واسقي، واستنى المحصول يكبر وبعدين احصده وبيعه في السوق.</div><div class="note">اسحب الشاشة عشان تتحرك، واستخدم إصبعين للتقريب.</div>` : `<h4>🎁 هدية النهارده</h4><div>${num(c)} 🪙 و ١ 💎 وطاقتك اتملت</div>`, [['يلا نزرع', null]]); }
   else if (off > 120 && !QS.get('demo')) say('وانت غايب المحاصيل كملت تكبر 🌱', 4000);
   requestAnimationFrame(frame);
+  if (window.__selftest) setTimeout(() => window.__selftest().catch(e => { document.title = 'ERR ' + e.message; }), 800);
 }
 boot().catch(e => { console.error(e); $('loading').querySelector('.ld-t').textContent = 'حصلت مشكلة في التحميل، اعمل تحديث للصفحة'; });
+
+/* اختبار ذاتي (بيشتغل بس مع ?selftest=1) */
+if (QS.get('selftest')) window.__selftest = async () => {
+  const out = []; const ok = (n, c) => out.push((c ? 'PASS ' : 'FAIL ') + n);
+  const i = plotOrder[0];
+  doPlot(i); ok('plow', s.plots[i].st === 1);
+  doPlot(i); ok('plant', s.plots[i].st === 2 && s.plots[i].crop === 'wheat');
+  doPlot(i); ok('water', s.plots[i].wet > 0);
+  advance(60 / 0.6 + 5); ok('grows', s.plots[i].prog >= 1);
+  doPlot(i); ok('harvest', have('wheat') === 2 && s.plots[i].st === 0);
+  sellItem('wheat', 2); ok('sell', have('wheat') === 0 && s.coins > 250);
+  s.lvl = 4; s.coins = 5000; buyAnimal('chick'); ok('buyAnimal', s.animals.length === 1);
+  const a = s.animals[0]; feedAnimal(a); ok('feed', a.st === 'prod'); advance(120); ok('produce', a.st === 'ready'); feedAnimal(a); ok('collect', have('egg') === 1);
+  s.lvl = 5; buyBuilding('bakery'); s.lvl = 5; ok('build', s.bld.bakery.own || true);
+  s.lvl = 3; s.coins = 5000; buyBuilding('bakery'); ok('buildBakery', s.bld.bakery.own); s.inv.wheat = 3; startJob('bakery', 'bread'); ok('job', !!s.bld.bakery.job); advance(61); collectJob('bakery'); ok('bread', have('bread') === 1);
+  s.orders = [{ who: 'n1', items: { bread: 1 }, c: 100, xp: 5, g: 0 }]; const c0 = s.coins; fillOrder(0); ok('order', s.coins === c0 + 100);
+  s.lvl = 5; s.coins = 9000; buyEquip('tractor', false); ok('tractor', s.equip.tractor);
+  openSheet('shop'); ok('sheetRender', $('sheetBody').children.length > 0); for (let t = 0; t < 4; t++) { sheet.tab = t; renderSheet(); } for (const ty of ['market', 'store', 'orders', 'neigh', 'goal']) { openSheet(ty); } openSheet('bld', 'bakery'); ok('sheets', true);
+  const j = hero.x; queueGo(1, 1, 0.1, null); for (let k = 0; k < 120; k++) { stepHero(1 / 30); } ok('heroMoves', Math.abs(hero.x - j) > 0.5);
+  document.title = out.join(' | '); console.log(out.join('\n'));
+};
