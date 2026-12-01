@@ -121,7 +121,7 @@ function buildPlants(cid, stage) {
   const spots = big ? [[0, 0]] : SPOTS4;
   spots.forEach(([ox, oz], idx) => {
     const spec = plantSpec(cid, stage); const rot = idx * 1.7 + 0.4; const sub = new THREE.Group();
-    for (const p of spec) { const o = inst(p.k, p.m); o.scale.setScalar(p.sc * (cid === 'corn' ? 1 : 1.25) * (big && p.m.startsWith('crop_') ? 1.4 : 1)); o.position.set(p.x, p.y, p.z); sub.add(o); }
+    for (const p of spec) { const o = inst(p.k, p.m); o.scale.setScalar(p.sc * (cid === 'corn' ? 1 : 1.25) * (big && p.m.startsWith('crop_') ? 1.0 : 1)); o.position.set(p.x, p.y, p.z); sub.add(o); }
     sub.position.set(ox, 0.04, oz); sub.rotation.y = rot; g.add(sub);
   });
   return g;
@@ -677,7 +677,7 @@ function demoSetup() {
   s.plots.forEach((p, i) => { p.u = i < 16 || i === 20; });
   const set = (i, st, crop, prog, wet) => { const p = s.plots[i]; p.st = st; p.crop = crop; p.prog = prog; p.wet = wet; };
   const cs = ['wheat', 'corn', 'carrot', 'tomato', 'pumpkin', 'strawberry', 'turnip', 'melon'];
-  let k = 0; for (let i = 0; i < MAX_PLOTS; i++) { if (!s.plots[i].u) continue; if (k % 9 === 8) set(i, 0); else if (k % 9 === 7) set(i, 1); else { set(i, 2, cs[k % 8], [0.1, 0.4, 0.8, 1, 0.3, 1, 0.9, 0.5][k % 8], k % 3 === 0 ? 0 : 80); } k++; }
+  let k = 0; for (let i = 0; i < MAX_PLOTS; i++) { if (!s.plots[i].u) continue; if (k % 9 === 8) set(i, 0); else if (k % 9 === 7) set(i, 1); else { set(i, 2, cs[k % 8], [0.1, 0.4, 0.8, 0.3, 0.7, 0.2, 0.9, 0.5][k % 8], k % 3 === 0 ? 0 : 80); } k++; }
   s.animals = [{ id: 1, type: 'chick', st: 'ready', t: 0 }, { id: 2, type: 'chick', st: 'prod', t: 40 }, { id: 3, type: 'cow', st: 'hungry', t: 0 }, { id: 4, type: 'chick', st: 'hungry', t: 0 }];
   s.bld.bakery.own = true; s.bld.bakery.job = { out: 'bread', t: 0, max: 60, xp: 10 }; s.bld.dairy.own = true; s.inv = { wheat: 8, carrot: 5, egg: 3, milk: 2, bread: 1 };
 }
