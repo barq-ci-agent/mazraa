@@ -699,6 +699,7 @@ async function boot() {
   requestAnimationFrame(frame);
   if (window.__selftest) setTimeout(() => window.__selftest().catch(e => { document.title = 'ERR ' + e.message; }), 800);
 }
+if ('serviceWorker' in navigator && location.protocol !== 'file:' && !QS.get('selftest')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }));
 boot().catch(e => { console.error(e); $('loading').querySelector('.ld-t').textContent = 'حصلت مشكلة في التحميل، اعمل تحديث للصفحة'; });
 
 /* اختبار ذاتي (بيشتغل بس مع ?selftest=1) */
